@@ -425,6 +425,7 @@ services:
     image: ${REGISTRY}/auth:${BACKEND_VERSION}
     environment:
       <<: [*primary-db, *db-read, *redis, *broker, *log, *http-security, *throttling]
+      SERVICE_NAME: auth
       PORT: "8080"
       REDIRECT_INFO_MAP: ${REDIRECT_INFO_MAP}
       JWE_KEY: ${JWE_KEY}
@@ -444,6 +445,7 @@ services:
       <<: [*otel, *db-read, *redis, *log, *http-security, *throttling, *grpc-client,
            *addr-auth, *addr-billing, *addr-notification, *addr-rating,
            *addr-subscription, *addr-client]
+      SERVICE_NAME: admin
       PORT: "8091"
       RESTAURANTS_GRPC_SERVER_ADDRESS: restaurants-grpc:${RESTAURANT_GRPC_SERVER_PORT:-50052}
       REDIRECT_URL: ${ADMIN_AUTH_URL}
@@ -468,6 +470,7 @@ services:
     environment:
       <<: [*primary-db, *db-read, *redis, *broker, *log, *http-security, *throttling,
            *grpc-client, *addr-auth, *addr-client, *addr-subscription]
+      SERVICE_NAME: restaurants
       PORT: "8081"
       OPENSEARCH_URL: ${OPENSEARCH_URL:-http://opensearch:9200}
       AUTH_URL: ${AUTH_URL}
@@ -495,6 +498,7 @@ services:
     environment:
       <<: [*primary-db, *db-read, *redis, *broker, *log, *http-security, *throttling,
            *grpc-client, *addr-auth, *addr-restaurant, *addr-billing]
+      SERVICE_NAME: client
       PORT: "8082"
       AUTH_URL: ${AUTH_URL}
       REDIRECT_URL: ${CLIENT_AUTH_URL}
@@ -516,6 +520,7 @@ services:
     environment:
       <<: [*db-write, *redis, *broker, *http-security, *throttling, *grpc-client,
            *addr-client, *addr-auth]
+      SERVICE_NAME: delivery
       PORT: "8086"
       AUTH_URL: ${AUTH_URL}
       REDIRECT_URL: ${DELIVERY_AUTH_URL}
@@ -555,6 +560,7 @@ services:
     environment:
       <<: [*primary-db, *db-read, *redis, *broker, *log, *http-security, *throttling,
            *grpc-client, *addr-auth]
+      SERVICE_NAME: subscription
       PORT: "8088"
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_SUBSCRIPTION_WEBHOOK_SECRET}
@@ -572,6 +578,7 @@ services:
     environment:
       <<: [*otel, *primary-db, *db-read, *redis, *broker, *log, *http-security, *throttling,
            *grpc-client, *addr-auth, *addr-restaurant]
+      SERVICE_NAME: billing
       PORT: "8089"
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_BILLING_WEBHOOK_SECRET}
@@ -588,6 +595,7 @@ services:
     image: ${REGISTRY}/rating:${BACKEND_VERSION}
     environment:
       <<: [*primary-db, *db-read, *redis, *broker, *log, *http-security, *throttling]
+      SERVICE_NAME: rating
       PORT: "8090"
     labels:
       traefik.enable: "true"
@@ -639,6 +647,7 @@ services:
     image: ${REGISTRY}/restaurants-mcp:${BACKEND_VERSION}
     environment:
       <<: [*primary-db, *db-read, *redis, *broker, *log, *throttling]
+      SERVICE_NAME: restaurants-mcp
       PORT: "8181"
       MCP_TOKEN_KEY: ${MCP_TOKEN_KEY}
       OPENSEARCH_URL: ${OPENSEARCH_URL:-http://opensearch:9200}
@@ -694,6 +703,7 @@ services:
     environment:
       <<: [*primary-db, *db-read, *redis, *broker, *log, *grpc-server, *grpc-client,
            *addr-auth, *addr-restaurant]
+      SERVICE_NAME: client-grpc
       PORT: ${CLIENT_GRPC_SERVER_PORT:-50051}
       PERSONAL_INFO_ENCRYPTION_KEY: ${PERSONAL_INFORMATION_ENCRYPTION_KEY}
     secrets: *secrets-both
@@ -760,6 +770,7 @@ services:
     image: ${REGISTRY}/order-consumer:${BACKEND_VERSION}
     environment:
       <<: [*db-write, *redis, *broker, *log, *grpc-client, *addr-auth]
+      SERVICE_NAME: order-consumer
       ORDER_COMMANDS_CONSUMER_GROUP: order_commands_consumer${CONSUMERS_VERSION:-}
       RATING_EVENTS_CONSUMER_GROUP: rating_events_consumer${CONSUMERS_VERSION:-}
       BILLING_EVENTS_CONSUMER_GROUP: billing_events_consumer${CONSUMERS_VERSION:-}
@@ -770,6 +781,7 @@ services:
     image: ${REGISTRY}/restaurants-consumer:${BACKEND_VERSION}
     environment:
       <<: [*db-write, *redis, *broker, *log, *grpc-client, *addr-client]
+      SERVICE_NAME: restaurants-consumer
       OPENSEARCH_URL: ${OPENSEARCH_URL:-http://opensearch:9200}
       COMMANDS_CONSUMER_GROUP: restaurants_commands_consumer${CONSUMERS_VERSION:-}
       EVENTS_CONSUMER_GROUP: restaurants_events_consumer${CONSUMERS_VERSION:-}
